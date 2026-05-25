@@ -77,20 +77,63 @@ void drawBoard(const std::vector<std::vector<int>>& board) {
 }
 
 
+void drawPiece(int type, int rotation, int posX, int posY) {
+    for (int px = 0; px < 4; px++)
+        for (int py = 0; py < 4; py++)
+            if (tetromino[type][Rotate(px, py, rotation)] != 0)
+                mvaddstr(
+                    ORIGIN_ROW + posY + py,
+                    ORIGIN_COL + (posX + px) * 2,
+                    BLOCK
+                );
+}
+
+
+bool canMove(int type, int rotation, int posX, int posY,
+             const std::vector<std::vector<int>>& board) {
+    for (int px = 0; px < 4; px++)
+        for (int py = 0; py < 4; py++)
+            if (tetromino[type][Rotate(px, py, rotation)] != 0) {
+                int newRow = posY + py;
+                int newCol = posX + px;
+
+                // check floor
+                if (newRow >= BOARD_HEIGHT) return false;
+
+                // check walls
+                if (newCol < 0 || newCol >= BOARD_WIDTH) return false;
+
+                // check locked pieces
+                if (board[newRow][newCol] != 0) return false;
+            }
+    return true;
+}
 
 int main() {
     initscr();
     nodelay(stdscr, TRUE);
+
     std::vector<std::vector<int>> board(BOARD_HEIGHT, std::vector<int>(BOARD_WIDTH, 0));
 
-
+    int nCurrentPiece    = 0;
+    int nCurrentRotation = 0;
+    int nCurrentX        = BOARD_WIDTH / 2;
+    int nCurrentY        = 0;
+    int nTick            = 0;
 
     while (true) {
+        // gravity
+        nTick++;
+        if (nTick >= 10) {
+            nCurrentY++;
+            nTick = 0;
+        }
+
         erase();
         drawBoard(board);
+        drawPiece(nCurrentPiece, nCurrentRotation, nCurrentX, nCurrentY);
         refresh();
-        napms(500);
-
+        napms(50);
     }
 
     endwin();
